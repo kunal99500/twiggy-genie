@@ -1,0 +1,34 @@
+# Web API and validation
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.37
+
+# PostgreSQL database
+SQLAlchemy[asyncio]==2.1.10
+psycopg[binary,pool]==3.3.10
+alembic==1.20.1
+
+# Authentication and security
+PyJWT==2.15.1
+pwdlib[argon2]==0.4.2
+
+# MCP server and AI agent
+mcp==1.30.0
+langchain-mcp-adapters==0.3.2
+langchain-core==1.9.6
+langchain-openai==1.8.11
+openai==3.76.1
+langgraph==1.3.5
+langgraph-checkpoint-postgres==3.3.0
+
+# Streaming and HTTP
+sse-starlette==4.0.1
+httpx==0.29.0
+
+# Testing and evaluation
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+pytest-playwright==0.10.0

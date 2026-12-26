@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Frontend
+node_modules/
+dist/
+
+# Editor
+.vscode/
+
+# Logs
+*.log
+# Local evaluation transcripts
+evaluation_results.json

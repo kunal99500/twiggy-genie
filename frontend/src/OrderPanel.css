@@ -1,0 +1,37 @@
+.chat-top {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.order-panel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 28px;
+  background: #edf5eb;
+  border-bottom: 1px solid #dde9de;
+}
+
+.order-details { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-right: auto; }
+.order-details strong { font-size: 16px; color: #246749; }
+.order-details span { color: #4d6258; font-size: 14px; }
+.order-panel button { padding: 10px 14px; font-variant-numeric: tabular-nums; }
+.order-panel .cancel-order { color: #ae381c; background: #fff4ec; border: 1px solid #f1c7b7; }
+.order-panel .cancel-order:hover:enabled { background: #ffe7d9; }
+.order-panel p { margin: 0; width: 100%; color: #a32619; font-size: 14px; }
+
+@media (max-width: 600px) {
+  .order-panel { padding: 10px 14px; gap: 7px; }
+  .order-details { flex-basis: 100%; gap: 4px 10px; }
+  .order-details span { font-size: 13px; }
+  .order-panel > button { flex: 1; font-size: 13px; padding: 9px; }
+}
+.order-panel .order-address {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  max-height: 4.3em;
+  overflow-y: auto;
+}
+.preview-address { overflow-wrap: anywhere; }
+.preview .secondary { margin-top: 8px; padding: 8px 12px; }

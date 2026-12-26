@@ -1,0 +1,62 @@
+.order-panel .map-button {
+  background: white;
+  color: #214b3c;
+  border: 1px solid #cbdccc;
+}
+
+.rider-dialog { width: min(760px, 94vw); }
+.map-heading { margin-bottom: 14px; }
+.map-heading strong { font-family: var(--display); font-size: 26px; font-weight: 400; }
+.map-heading button { background: #eff4ee; }
+.route-canvas { height: min(52dvh, 440px); border-radius: 14px; background: #f1eee9; }
+.rider-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 8px #0004;
+}
+.rider-pin span { font-size: 20px; line-height: 1; }
+.rider-dialog p { margin-top: 10px; color: var(--muted); line-height: 1.45; }
+
+@media (max-width: 600px) {
+  .rider-dialog { padding: 16px; }
+  .rider-dialog p { font-size: 14px; }
+}
+.order-panel .rider-dialog {
+  width: min(680px, 95vw);
+  max-height: 90dvh;
+  padding: 18px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.map-heading { position: sticky; top: -18px; z-index: 1100; padding: 10px 0; background: white; }
+.map-heading div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.map-heading span { font-size: 14px; color: #436454; }
+.route-canvas { height: clamp(190px, 32dvh, 330px); }
+.rider-dialog > p { font-size: 13px; margin-top: 5px; }
+.order-receipt { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.receipt-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.receipt-heading h2 { font-size: 26px; }
+.receipt-heading strong { color: #1a6245; font-size: 18px; }
+.order-receipt .cart-items li { align-items: center; }
+.order-receipt .cart-items li > div { flex: 1; min-width: 0; }
+.order-receipt .bill { margin-block: 12px; }
+.receipt-actions {
+  position: sticky;
+  bottom: -18px;
+  padding: 10px 0 16px;
+  background: white;
+}
+.receipt-actions .cancel-order { width: 100%; }
+@media(max-width: 600px) {
+  .order-panel .rider-dialog { padding: 14px 16px; }
+  .map-heading { top: -14px; }
+  .map-heading strong { font-size: 22px; }
+  .receipt-heading strong { font-size: 16px; }
+  .receipt-heading h2 { font-size: 22px; }
+  .receipt-actions { bottom: -14px; }
+  .order-receipt .cart-items li { padding: 12px 0; }
+}
