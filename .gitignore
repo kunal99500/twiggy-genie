@@ -23,3 +23,4 @@ dist/
 *.log
 # Local evaluation transcripts
 evaluation_results.json
+.vercel

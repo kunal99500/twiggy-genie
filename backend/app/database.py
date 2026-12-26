@@ -1,3 +1,5 @@
+from os import getenv
+
 from pydantic import SecretStr, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL, create_engine
@@ -6,7 +8,7 @@ from sqlalchemy.orm import Session
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "/etc/secrets/twiggy.env"),
         env_file_encoding="utf-8",
         hide_input_in_errors=True,
     )
@@ -23,7 +25,8 @@ class Settings(BaseSettings):
     db_user: str
     db_password: SecretStr
     jwt_secret: SecretStr = Field(min_length=32)
-    mcp_base_url: str = "http://127.0.0.1:8000"
+    mcp_base_url: str = getenv("RENDER_EXTERNAL_URL", "http://127.0.0.1:8000")
+    persist_chat: bool = False
     ai_provider: str = "openai"
     openai_api_key: SecretStr | None = None
     geoapify_api_key: SecretStr | None = None

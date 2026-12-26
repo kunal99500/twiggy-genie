@@ -23,6 +23,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.orm import Session
 
 from app.database import engine, settings
+from app.services.conversations import conversation_store
 from app.models import UserProfile
 from app.services.orders import ADDRESS_REQUIRED
 from app.schemas import OrderPreviewResponse, PlaceOrderResponse
@@ -372,7 +373,7 @@ def preview_text(preview: OrderPreviewResponse) -> str:
     return "\n".join(lines)
 
 
-def build_genie_graph(model, tools, profile_context=None):
+def build_genie_graph(model, tools, profile_context=None, *, checkpointer=memory):
     tool_map = {
         tool.name: tool
         for tool in tools
@@ -609,7 +610,7 @@ def build_genie_graph(model, tools, profile_context=None):
     graph.add_conditional_edges("tools", after_tools)
     graph.add_edge("approve", END)
 
-    return graph.compile(checkpointer=memory)
+    return graph.compile(checkpointer=checkpointer)
 
 
 async def run_genie_turn(
@@ -623,11 +624,12 @@ async def run_genie_turn(
 
     async with lock:
         profile_context = await to_thread.run_sync(get_profile_context, user_id)
-        async with load_mcp_tools(token) as tools:
+        async with load_mcp_tools(token) as tools, conversation_store(memory) as store:
             graph = build_genie_graph(
                 get_genie_model(),
                 tools,
                 profile_context,
+                checkpointer=store,
             )
 
             state = await graph.ainvoke(
@@ -671,11 +673,12 @@ async def stream_genie_turn(
         try:
             if profile_context is None:
                 profile_context = await to_thread.run_sync(get_profile_context, user_id)
-            async with load_mcp_tools(token) as tools:
+            async with load_mcp_tools(token) as tools, conversation_store(memory) as store:
                 graph = build_genie_graph(
                     get_genie_model(),
                     tools,
                     profile_context,
+                    checkpointer=store,
                 )
 
                 async for event in graph.astream_events(
