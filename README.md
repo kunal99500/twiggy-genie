@@ -12,6 +12,14 @@ Twiggy Genie is a simulated food delivery service. It includes a commerce API, a
 
 The free Render service sleeps after 15 minutes of inactivity. Open the readiness link and wait for `{"database":"connected"}` before starting a timed evaluation. Use the public Render URL for MCP clients and the Vercel URL for the browser.
 
+### Try a chat order
+
+Create an account with Bengaluru, vegetarian food, a peanut allergy and a ₹500 default budget. Use a simulated delivery address. Ask Genie:
+
+> Show me vegetarian idli under ₹300 including fees, delivered within 30 minutes. No peanuts.
+
+Choose a dish, ask Genie to add it to your cart, then ask for a preview. Check the address and total before replying **yes**. The order is simulated. You can cancel it within 15 seconds.
+
 ## Local setup
 
 Use Python 3.13, Node.js 26 with npm, and a Supabase PostgreSQL database. Put the competition archive at `data/1797832421911-twiggy_genie_v1.zip`. Use a dedicated project database. Create the schema once in the SQL editor before Alembic creates its version table.
@@ -83,7 +91,7 @@ python -c "import asyncio; from tests import test_order_flow as flow; flow.BASE_
 
 ### Password recovery
 
-For the free Render service, verify a sender in [Brevo](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email). In the backend service's Environment settings, add `BREVO_SENDER` with that email address and `BREVO_API_KEY` with the private API key. Save and redeploy. The backend sends reset codes over HTTPS. SMTP remains available on hosts that allow outbound SMTP.
+For the free Render service, verify a sender in [Brevo](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email). In the backend service's Environment settings, add `BREVO_SENDER` with that email address and `BREVO_API_KEY` with the private API key. Save and redeploy. The backend sends reset codes over HTTPS. If Brevo restricts API keys by IP, check the outbound ranges under **Connect** in the Render service dashboard. Authorize the required addresses in Brevo. Render shares regional ranges across services, so keep the key restricted to transactional email. SMTP remains available on hosts that allow outbound SMTP.
 
 Check `GET /api/auth/recovery/options` for `{"email_enabled":true}`. In **Sign in → Forgot password?**, enter the account email and choose **Email me a code**. The code expires after 15 minutes and works once. A new request replaces the previous email code after the one-minute cooldown. A successful reset signs out all remembered browsers. Users can also enter a saved recovery code.
 
@@ -122,8 +130,9 @@ Three failures involved unavailable dishes in the requested city. The agent offe
 
 ## Feature status
 
-| Feature | Local verification |
+| Feature | Verification |
 | --- | --- |
+| Password recovery | On the live site, Brevo recorded delivery of a reset email. A separate browser test used a saved recovery code to reset a test password, reject the old password and sign in with the new password. |
 | Commerce and MCP | Authenticated SDK ordering, per-user isolation, menu filters, approval and cancellation. MCP Inspector listed all ten tools and called `view_cart`. |
 | Genie | Streaming replies, tool trace, quantity edits and explicit approval. A live “make it two” follow-up changed the cart and produced a fresh preview. |
 | Group orders | A host and two guests shared a cart. Only the host can place the order. Links end at checkout, revocation or expiry. |
