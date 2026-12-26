@@ -180,7 +180,8 @@ def save_settings(
             db.execute(update(GroupOrder).where(
                 GroupOrder.owner_id == user.id, GroupOrder.closed_at.is_(None),
             ).values(closed_at=datetime.now(UTC)))
-        if email != user.email:
+        if email != user.email or new_hash:
+            user.recovery_hash = None
             user.reset_hash = None
             user.reset_expires = None
         user.email = email

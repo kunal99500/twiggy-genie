@@ -6,12 +6,13 @@ import smtplib
 import ssl
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from pydantic import BaseModel, EmailStr, SecretStr
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from app.database import get_db, settings
+from app.database import engine, get_db, settings
 from app.models import BrowserSession, User
 from app.routers.auth import password_hasher
 from app.security import get_current_user
@@ -37,8 +38,16 @@ class CodeRequest(BaseModel):
     current_password: SecretStr
 
 
+def brevo_enabled() -> bool:
+    return bool(
+        settings.brevo_sender
+        and settings.brevo_api_key
+        and settings.brevo_api_key.get_secret_value().strip()
+    )
+
+
 def email_enabled() -> bool:
-    return bool(settings.smtp_host and settings.smtp_from)
+    return brevo_enabled() or bool(settings.smtp_host and settings.smtp_from)
 
 
 @router.get("/options")
@@ -61,22 +70,46 @@ def create_code(data: CodeRequest, user: CurrentUser, db: DB, response: Response
 
 
 def send_code(address: str, code: str):
-    message = EmailMessage()
-    message["From"] = settings.smtp_from
-    message["To"] = address
-    message["Subject"] = "Your Twiggy Genie password reset code"
-    message.set_content(
-        f"Enter this code in Twiggy Genie to reset your password. It expires in 15 minutes.\n\n"
+    subject = "Your Twiggy Genie password reset code"
+    body = (
+        "Enter this code in Twiggy Genie to reset your password. It expires in 15 minutes.\n\n"
         f"{code}\n\nIf you did not request this, ignore this email."
     )
     try:
+        if brevo_enabled():
+            response = httpx.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": settings.brevo_api_key.get_secret_value()},
+                json={
+                    "sender": {"name": "Twiggy Genie", "email": settings.brevo_sender},
+                    "to": [{"email": address}],
+                    "subject": subject,
+                    "textContent": body,
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+            return
+
+        message = EmailMessage()
+        message["From"] = settings.smtp_from
+        message["To"] = address
+        message["Subject"] = subject
+        message.set_content(body)
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as client:
             client.starttls(context=ssl.create_default_context())
             if settings.smtp_user and settings.smtp_password:
                 client.login(settings.smtp_user, settings.smtp_password.get_secret_value())
             client.send_message(message)
-    except (OSError, smtplib.SMTPException):
+    except (httpx.HTTPError, OSError, smtplib.SMTPException):
         logging.getLogger(__name__).error("Password reset email delivery failed")
+        # Allow a retry after failure without clearing a newer request.
+        with engine.begin() as connection:
+            connection.execute(
+                update(User)
+                .where(User.email == address, User.reset_hash == digest(code))
+                .values(reset_hash=None, reset_expires=None)
+            )
 
 
 @router.post("/email")

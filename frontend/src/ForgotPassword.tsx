@@ -1,9 +1,10 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { requestJson } from './api'
 
 type Props = { back: (message?: string) => void }
 
 export default function ForgotPassword({ back }: Props) {
+  const emailInput = useRef<HTMLInputElement>(null)
   const [emailEnabled, setEmailEnabled] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -18,16 +19,17 @@ export default function ForgotPassword({ back }: Props) {
   }, [])
 
   async function sendEmail() {
-    const email = document.querySelector<HTMLInputElement>('#recovery-email')
+    const email = emailInput.current
     if (!email?.reportValidity()) return
     setBusy(true)
     setError('')
+    setMessage('')
     try {
       const data = await requestJson<{ message: string }>('/api/auth/recovery/email', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.value }),
       })
-      setMessage(data.message)
+      setMessage(`${data.message} Check your inbox and spam folder. The code expires in 15 minutes.`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not request a code.')
     } finally {
@@ -63,14 +65,14 @@ export default function ForgotPassword({ back }: Props) {
     <form onSubmit={reset}>
       <button type="button" className="auth-back" onClick={() => back()} disabled={busy}>← Back to sign in</button>
       <h2>Reset password</h2>
-      <p>{emailEnabled ? 'Use your saved recovery code or request one by email.' :
+      <p>{emailEnabled ? 'Enter your account email and select Email me a code, or use a saved recovery code.' :
         'Enter the recovery code you saved in Profile → Security. Email recovery is unavailable.'}</p>
       <label htmlFor="recovery-email">Email</label>
-      <input id="recovery-email" type="email" name="email" autoComplete="username" required />
+      <input ref={emailInput} id="recovery-email" type="email" name="email" autoComplete="username" required />
       {emailEnabled && <button type="button" className="secondary" disabled={busy} onClick={sendEmail}>Email me a code</button>}
       {message && <p role="status">{message}</p>}
       <label htmlFor="recovery-code">Recovery code</label>
-      <input id="recovery-code" name="code" required autoComplete="one-time-code" />
+      <input id="recovery-code" name="code" required autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} />
       <label htmlFor="reset-password">New password</label>
       <input id="reset-password" name="password" type="password" required minLength={8} maxLength={128}
         autoComplete="new-password" />

@@ -61,7 +61,7 @@ The bill adds ₹5 platform fee and 5% GST on food, rounded to the nearest rupee
 
 ## Account and group access
 
-Passwords use Argon2. Access tokens expire after one hour. Remembered browsers use a 30-day HttpOnly cookie backed by a hashed secret in PostgreSQL. A password reset invalidates prior tokens and remembered sessions. Recovery codes are single-use. Email recovery requires SMTP.
+Passwords use Argon2. Access tokens expire after one hour. Remembered browsers use a 30-day HttpOnly cookie backed by a hashed secret in PostgreSQL. A password reset invalidates prior tokens and remembered sessions. Recovery codes are single-use. Email recovery uses Brevo over HTTPS or SMTP. The server stores only a hash of the 15-minute email code and returns the same message for known and unknown addresses.
 
 An invitation expires after two hours or ends at host checkout or revocation. Guests authenticate and join from the same city. Both profiles are checked before contributions. Group events signal a refresh only after commit. Each snapshot rechecks membership and expiry. In-process signals have a periodic refresh fallback. Only the host's identity can spend a confirmation for that cart.
 

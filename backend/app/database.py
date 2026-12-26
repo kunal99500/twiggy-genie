@@ -1,6 +1,6 @@
 from os import getenv
 
-from pydantic import SecretStr, Field
+from pydantic import EmailStr, SecretStr, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL, create_engine
 from sqlalchemy.orm import Session
@@ -13,6 +13,8 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
+    brevo_api_key: SecretStr | None = None
+    brevo_sender: EmailStr | None = None
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_user: str | None = None

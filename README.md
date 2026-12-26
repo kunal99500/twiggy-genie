@@ -29,7 +29,7 @@ python -m venv .venv
 Copy-Item .env.example .env
 ```
 
-Fill in `backend/.env` with the Supabase PostgreSQL connection host, user and password. Generate a private JWT secret with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Set `OPENAI_API_KEY` for Genie. The default model is `gpt-6-luna`. Keep `MCP_BASE_URL=http://127.0.0.1:8000` for local development. Geoapify is optional for address lookup and road routes. SMTP is optional for email recovery. Never commit the populated environment file.
+Fill in `backend/.env` with the Supabase PostgreSQL connection host, user and password. Generate a private JWT secret with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Set `OPENAI_API_KEY` for Genie. The default model is `gpt-6-luna`. Keep `MCP_BASE_URL=http://127.0.0.1:8000` for local development. Geoapify is optional for address lookup and road routes. Email recovery is optional. Never commit the populated environment file.
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -80,6 +80,12 @@ Use `/health` for the process health check and `/ready` for database connectivit
 ```sh
 python -c "import asyncio; from tests import test_order_flow as flow; flow.BASE_URL='https://twiggy-genie-api-advk.onrender.com'; asyncio.run(flow.main())"
 ```
+
+### Password recovery
+
+For the free Render service, verify a sender in [Brevo](https://help.brevo.com/hc/en-us/articles/208836149-Create-a-new-sender-From-name-and-From-email). In the backend service's Environment settings, add `BREVO_SENDER` with that email address and `BREVO_API_KEY` with the private API key. Save and redeploy. The backend sends reset codes over HTTPS. SMTP remains available on hosts that allow outbound SMTP.
+
+Check `GET /api/auth/recovery/options` for `{"email_enabled":true}`. In **Sign in → Forgot password?**, enter the account email and choose **Email me a code**. The code expires after 15 minutes and works once. A new request replaces the previous email code after the one-minute cooldown. A successful reset signs out all remembered browsers. Users can also enter a saved recovery code.
 
 ## Verification
 
