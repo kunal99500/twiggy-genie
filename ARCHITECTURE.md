@@ -20,7 +20,7 @@ flowchart LR
 
 The web client sends the current bearer token to FastAPI. Genie forwards that token to the same MCP endpoint as an external client. Tool definitions may be cached for five minutes. Each turn gets a new authenticated session. The server resolves the caller from the verified token, never from a tool argument.
 
-The browser receives conversation IDs, tool calls, results, text and a final approval state through server-sent events. The server keeps LangGraph state in memory under a user and conversation pair. A lock serializes turns for that pair. A restart loses conversational state, and a deployment with multiple workers needs shared state or session affinity. Cart and order records persist in Postgres.
+The browser receives conversation IDs, tool calls, results, text and a final approval state through server-sent events. The local server keeps LangGraph state in memory. On Render, the agent uses PostgreSQL checkpoints in the separate `twiggy_chat` schema so follow-up turns can survive a service restart. Each thread is scoped to a user and conversation pair. A process-local lock serializes turns for that pair on the single worker. Cart and order records persist in Postgres.
 
 ## Data model
 
@@ -67,4 +67,4 @@ An invitation expires after two hours or ends at host checkout or revocation. Gu
 
 ## Operational boundaries
 
-The evaluation endpoint creates fresh test identities on request. Apply rate limits at the public gateway and keep demo data separate from production accounts. The browser uses a same-origin API. The optional static build is served by FastAPI. A public deployment needs HTTPS and an externally reachable MCP origin. Native voice features depend on browser support and permissions.
+The evaluation endpoint creates fresh test identities on request. Apply rate limits at the public gateway and keep demo data separate from production accounts. The browser uses a same-origin API. Vercel serves the production frontend and proxies `/api` to Render. MCP clients connect to Render directly. The optional local static build is served by FastAPI. A public deployment needs HTTPS and an externally reachable MCP origin. Native voice features depend on browser support and permissions.

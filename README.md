@@ -2,6 +2,16 @@
 
 Twiggy Genie is a simulated food delivery service. It includes a commerce API, a Streamable HTTP MCP server and a web agent that calls the same authenticated tools. The catalogue contains 120 restaurants and 3,000 dishes across Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. See [architecture](ARCHITECTURE.md) for the data model and checkout flow.
 
+## Live demo
+
+- [Twiggy Genie web app](https://twiggy-genie-tau-jet.vercel.app/)
+- [Commerce API documentation](https://twiggy-genie-api-advk.onrender.com/docs)
+- [Database readiness](https://twiggy-genie-api-advk.onrender.com/ready)
+- [MCP endpoint](https://twiggy-genie-api-advk.onrender.com/mcp) using Streamable HTTP
+- [Evaluation token endpoint](https://twiggy-genie-api-advk.onrender.com/api/eval/token) using POST
+
+The free Render service sleeps after 15 minutes of inactivity. Open the readiness link and wait for `{"database":"connected"}` before starting a timed evaluation. Use the public Render URL for MCP clients and the Vercel URL for the browser.
+
 ## Local setup
 
 Use Python 3.13, Node.js 26 with npm, and a Supabase PostgreSQL database. Put the competition archive at `data/1797832421911-twiggy_genie_v1.zip`. Use a dedicated project database. Create the schema once in the SQL editor before Alembic creates its version table.
@@ -46,10 +56,10 @@ For an MCP client, create a fresh test identity. The exact evaluation profile wo
 ```powershell
 $profile = @{ city = "Bengaluru"; diet = "veg"; allergens = @("peanut"); budget = 500; address = "20 MG Road, Bengaluru" }
 $body = $profile | ConvertTo-Json
-$token = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/eval/token -ContentType application/json -Body $body).token
+$token = (Invoke-RestMethod -Method Post -Uri https://twiggy-genie-api-advk.onrender.com/api/eval/token -ContentType application/json -Body $body).token
 ```
 
-In MCP Inspector select **Streamable HTTP**, set the URL to `http://127.0.0.1:8000/mcp`, and supply `Authorization: Bearer <token>` using the value in `$token`. Use a new token for each identity. The token expires after an hour.
+In MCP Inspector select **Streamable HTTP**, set the URL to `https://twiggy-genie-api-advk.onrender.com/mcp`, and supply `Authorization: Bearer <token>` using the value in `$token`. Use a new token for each identity. The token expires after an hour. For local testing, replace the Render origin in both URLs with `http://127.0.0.1:8000`.
 
 The eight required tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`. The two editing tools are `update_cart_item` and `remove_cart_item`.
 
@@ -57,13 +67,19 @@ Try `search_restaurants` with `{"max_total":300,"max_eta":30,"min_spice_level":4
 
 ## Production build
 
-Run `npm.cmd ci` and `npm.cmd run build` from `frontend`. Deploy the project with the built `frontend/dist` alongside `backend`. Set `SERVE_FRONTEND=true` and `MCP_BASE_URL` to the public HTTPS origin without the `/mcp` suffix. Keep `SECURE_COOKIES=true`. Run migrations and seed on the target database before starting the service from `backend`.
+The deployed frontend uses Vercel. The root `vercel.json` builds `frontend/dist` and forwards `/api/*` to Render. Update the rewrite destination if the backend hostname changes. The browser uses the same origin for its login cookie, group invitations and chat stream. Deploy from the project root with `vercel deploy --prod`.
+
+The Render Python web service uses the `backend` root directory, Python 3.13.15 and `pip install -r requirements.txt`. Configure the settings from `backend/.env.example` as private environment variables or a Render secret file named `twiggy.env`. Keep the local MCP URL out of the production settings so the app can use `RENDER_EXTERNAL_URL`. Enable `PERSIST_CHAT=true` and `SECURE_COOKIES=true`. Run migrations, seed the target database and initialize the conversation tables once from `backend` using `python -m app.services.conversations`.
 
 ```sh
 python -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT" --workers 1
 ```
 
-Use a single worker for the in-memory conversation state. Keep streaming enabled on the reverse proxy. Route the web page, `/api` and `/mcp` to the same origin. Set the proxy to forward the original host. Rate-limit identity creation, login and recovery requests. Verify a fresh browser session and a new MCP client against the deployed URL. Group invitations use the page origin by default. A localhost invitation only works on that computer.
+Use `/health` for the process health check and `/ready` for database connectivity. To verify checkout with a fresh evaluation profile, run the following from `backend`. This creates a simulated order and cancels it.
+
+```sh
+python -c "import asyncio; from tests import test_order_flow as flow; flow.BASE_URL='https://twiggy-genie-api-advk.onrender.com'; asyncio.run(flow.main())"
+```
 
 ## Verification
 

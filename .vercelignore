@@ -1,0 +1,16 @@
+backend/
+data/
+.git/
+.env*
+**/.env*
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/*.log
+*.zip
+*.jsonl
+*.sqlite*
+*.db
+*.pem
+*.key
+*.staged
